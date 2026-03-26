@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San's Refurb Store - Product Details</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.paypal.com/sdk/js?client-id=AZC82tN7kbbXce97shnCPcq-9nVwa8P-vsazBuTdQa2zsYPBE_vXS56i9rOZzLFESZP4C_uxAt2cCTrd&currency=USD&components=buttons"></script>
+</head>
+<body>
+
+    <header>
+        <h1>San's Refurb Store</h1>
+        <p>Product Details</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="add-product.html">Add Product</a>
+        <a href="orders.html">Orders</a>
+    </nav>
+
+    <div class="container">
+        <div id="productDetails"></div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+        async function loadProduct() {
+            const response = await fetch(`/api/products/${id}`);
+            const product = await response.json();
+
+            const details = document.getElementById("productDetails");
+
+            if (product.message) {
+                details.innerHTML = `
+              <div class="card">
+                <h2>Product not found</h2>
+                <p>The selected product could not be loaded.</p>
+              </div>
+            `;
+                return;
+            }
+
+            details.innerHTML = `
+            <div class="card">
+              <img src="${product.image}" alt="${product.name}">
+              <h2>${product.name}</h2>
+              <p><strong>Price:</strong> $${product.price}</p>
+              <p><strong>Original Price:</strong> <del>$${product.originalPrice}</del></p>
+              <p><strong>Condition:</strong> ${product.condition}</p>
+              <p><strong>Grade:</strong> ${product.grade}</p>
+              <p><strong>Stock:</strong> ${product.stock}</p>
+              <p><strong>Warranty:</strong> ${product.warranty}</p>
+              <p>${product.description}</p>
+              <div id="paypal-button-container"></div>
+            </div>
+          `;
+
+            renderPayPalButton(product);
+        }
+
+        function renderPayPalButton(product) {
+            paypal.Buttons({
+                createOrder: function (data, actions) {
+                    return actions.order.create({
+                        purchase_units: [
+                            {
+                                description: product.name,
+                                amount: {
+                                    value: Number(product.price).toFixed(2)
+                                }
+                            }
+                        ]
+                    });
+                },
+
+                onApprove: function (data, actions) {
+                    return actions.order.capture().then(async function (details) {
+                        await fetch("/api/orders", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ productId: product._id })
+                        });
+
+                        alert("Payment completed by " + details.payer.name.given_name);
+                        window.location.href = "orders.html";
+                    });
+                },
+
+                onError: function (err) {
+                    console.error(err);
+                    alert("PayPal payment failed.");
+                }
+            }).render("#paypal-button-container");
+        }
+
+        loadProduct();
+    </script>
+
+</body>
+</html>

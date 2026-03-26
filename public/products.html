@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San's Refurb Store - Products</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>San's Refurb Store</h1>
+        <p>Refurbished electronics for study, work, and daily use</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="add-product.html">Add Product</a>
+        <a href="orders.html">Orders</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>Our Products</h2>
+            <p>Browse our refurbished electronics and search by product name.</p>
+            <input type="text" id="searchInput" placeholder="Search product by name">
+            <button onclick="loadProducts()">Search</button>
+        </div>
+
+        <div id="productList"></div>
+    </div>
+
+    <script>
+        async function loadProducts() {
+            const searchValue = document.getElementById("searchInput").value;
+            const response = await fetch(`/api/products?search=${encodeURIComponent(searchValue)}`);
+            const products = await response.json();
+
+            const productList = document.getElementById("productList");
+            productList.innerHTML = "";
+
+            if (products.length === 0) {
+                productList.innerHTML = `
+              <div class="card">
+                <p>No products found.</p>
+              </div>
+            `;
+                return;
+            }
+
+            products.forEach(product => {
+                const div = document.createElement("div");
+                div.className = "card";
+                div.innerHTML = `
+                <img src="${product.image}" alt="${product.name}">
+                <h2>${product.name}</h2>
+                <p><strong>Price:</strong> $${product.price}</p>
+                <p><strong>Original Price:</strong> <del>$${product.originalPrice}</del></p>
+                <p><strong>Condition:</strong> ${product.condition}</p>
+                <p><strong>Grade:</strong> ${product.grade}</p>
+                <p><strong>Stock:</strong> ${product.stock}</p>
+                <p><strong>Warranty:</strong> ${product.warranty}</p>
+                <p>${product.description}</p>
+
+                <a href="product.html?id=${product._id}">
+                <button>View Details & Pay with PayPal</button>
+                </a>
+                `;
+                productList.appendChild(div);
+            });
+        }
+
+        
+        
+
+        loadProducts();
+    </script>
+</body>
+</html>

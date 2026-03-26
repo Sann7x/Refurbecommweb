@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Product</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Add Product</h1>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="add-product.html">Add Product</a>
+        <a href="orders.html">Orders</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <input type="text" id="name" placeholder="Product name">
+            <input type="number" id="price" placeholder="Price">
+            <textarea id="description" placeholder="Description"></textarea>
+            <input type="text" id="image" placeholder="Image URL (optional)">
+            <button onclick="addProduct()">Add Product</button>
+        </div>
+    </div>
+
+    <script>
+    async function addProduct() {
+      const name = document.getElementById("name").value;
+      const price = document.getElementById("price").value;
+      const description = document.getElementById("description").value;
+      const image = document.getElementById("image").value;
+
+      const response = await fetch("/api/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, price, description, image })
+      });
+
+      const result = await response.json();
+      alert(result.message);
+    }
+    </script>
+</body>
+</html>
